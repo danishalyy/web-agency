@@ -1,0 +1,48 @@
+.not-found {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 36px;
+  isolation: isolate;
+}
+
+.not-found__glow {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--glow-soft) 0%, transparent 70%);
+  filter: blur(60px);
+  z-index: -1;
+}
+
+.not-found__code {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 14vw, 140px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--border-soft);
+  line-height: 1;
+}
+
+.not-found__title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  color: var(--text);
+  margin: 8px 0 12px;
+}
+
+.not-found__desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 40ch;
+  margin: 0 0 32px;
+}

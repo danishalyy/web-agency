@@ -1,0 +1,29 @@
+.why-us {
+  padding: 120px 36px;
+  background: var(--bg);
+}
+
+.why-us__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.why-us__body {
+  margin-top: 56px;
+}
+
+.why-us__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 44px;
+}
+
+.why-us__cta .btn {
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .why-us {
+    padding: 90px 24px;
+  }
+}

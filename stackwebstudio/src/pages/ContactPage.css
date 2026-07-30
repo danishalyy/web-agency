@@ -1,0 +1,310 @@
+.contact-hero {
+  padding: 160px 36px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.contact-hero__heading {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.contact-main {
+  padding: 40px 36px 120px;
+}
+
+.contact-main__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.contact-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.3s ease, transform 0.3s var(--ease-premium);
+}
+
+a.channel:hover {
+  border-color: var(--glow-soft);
+  transform: translateX(2px);
+}
+
+.channel__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.channel__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.channel__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.channel__value {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.contact__calendly {
+  width: fit-content;
+}
+
+.contact-map {
+  position: relative;
+  height: 160px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-map__grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--border-softer) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-softer) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 80%);
+}
+
+.contact-map__pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 8px var(--glow-dim);
+}
+
+.contact-map__label {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* form (reused visual language from the original contact card) */
+
+.contact__form-wrap {
+  position: relative;
+  padding: 36px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 48px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contact__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact__field label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.contact__field input,
+.contact__field textarea {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  resize: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact__field input::placeholder,
+.contact__field textarea::placeholder {
+  color: var(--muted-2);
+}
+
+.contact__field input:focus,
+.contact__field textarea:focus {
+  outline: none;
+  border-color: var(--glow);
+  box-shadow: 0 0 0 4px var(--glow-dim);
+}
+
+.contact__field input[aria-invalid="true"],
+.contact__field textarea[aria-invalid="true"] {
+  border-color: #e0546b;
+}
+
+.contact__error {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: #e0546b;
+}
+
+.contact__submit {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.contact__submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.contact__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px 0;
+}
+
+.contact__success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: rgba(23, 201, 100, 0.12);
+  color: var(--green);
+  margin-bottom: 12px;
+}
+
+.contact__success h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.contact__success p {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 32ch;
+  margin: 0;
+}
+
+.contact__reset {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--glow);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* FAQ */
+
+.contact-faq {
+  padding: 40px 36px 120px;
+  background: var(--bg-soft);
+}
+
+.contact-faq__inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.contact-faq__list {
+  margin-top: 40px;
+}
+
+@media (max-width: 900px) {
+  .contact-main__inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-hero {
+    padding: 130px 24px 24px;
+  }
+
+  .contact-main,
+  .contact-faq {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .contact__form-wrap {
+    padding: 24px;
+  }
+}

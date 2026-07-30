@@ -1,0 +1,143 @@
+/* ---- Hero ---- */
+
+.inside-hero {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 180px 36px 20px;
+  text-align: center;
+}
+
+.inside-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.inside-hero__accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--text) 0%, var(--glow) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Mission ---- */
+
+.inside-mission {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 36px 100px;
+  text-align: center;
+}
+
+.inside-mission__text {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---- Generic section wrapper ---- */
+
+.inside-section {
+  padding: 90px 36px;
+  background: var(--bg);
+}
+
+.inside-section--dark {
+  background: var(--ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.inside-section--dark::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 560px;
+  height: 560px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--glow-soft) 0%, transparent 70%);
+  filter: blur(60px);
+  z-index: -1;
+}
+
+.inside-section__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.inside-section__inner--narrow {
+  max-width: 760px;
+}
+
+.inside-section__body {
+  margin-top: 48px;
+}
+
+/* ---- Final CTA ---- */
+
+.inside-cta {
+  position: relative;
+  padding: 120px 36px;
+  background: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+
+.inside-cta__glow {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 720px;
+  height: 500px;
+  background: radial-gradient(ellipse, var(--glow-soft) 0%, transparent 70%);
+  filter: blur(50px);
+  z-index: -1;
+}
+
+.inside-cta__inner {
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.inside-cta__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-text);
+  margin: 0 0 32px;
+}
+
+@media (max-width: 780px) {
+  .inside-hero {
+    padding: 140px 24px 16px;
+  }
+
+  .inside-mission {
+    padding: 24px 24px 80px;
+  }
+
+  .inside-section {
+    padding: 70px 24px;
+  }
+
+  .inside-cta {
+    padding: 90px 24px;
+  }
+}

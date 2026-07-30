@@ -1,0 +1,110 @@
+:root {
+  --bg: #ffffff;
+  --bg-soft: #fafafa;
+  --surface: #f4f4f6;
+  --text: #0a0a0a;
+  --muted: #6b6b6b;
+  --muted-2: #9a9aa2;
+  --button-bg: var(--text);
+  --button-text: var(--bg);
+  --border-soft: rgba(10, 10, 10, 0.08);
+  --border-softer: rgba(10, 10, 10, 0.05);
+  --green: #17c964;
+
+  /* premium accent — used sparingly */
+  --glow: #4d6fff;
+  --glow-soft: rgba(77, 111, 255, 0.14);
+  --glow-dim: rgba(77, 111, 255, 0.06);
+
+  /* dark band tokens (About / Footer — deliberately deeper than page bg) */
+  --ink: #0a0a0c;
+  --ink-surface: #131316;
+  --ink-border: rgba(255, 255, 255, 0.08);
+  --ink-text: #f5f5f7;
+  --ink-muted: #8b8b93;
+
+  /* liquid-glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: rgba(10, 10, 10, 0.08);
+
+  --font-display: "Clash Display", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-serif: "Source Serif 4", serif;
+
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #121214;
+  --bg-soft: #19191c;
+  --surface: #1e1e22;
+  --text: #f2f2f4;
+  --muted: #a3a3ab;
+  --muted-2: #6f6f78;
+  --border-soft: rgba(255, 255, 255, 0.1);
+  --border-softer: rgba(255, 255, 255, 0.06);
+
+  --glow: #6d8bff;
+  --glow-soft: rgba(109, 139, 255, 0.2);
+  --glow-dim: rgba(109, 139, 255, 0.1);
+
+  --ink: #08080a;
+  --ink-surface: #17171b;
+  --ink-border: rgba(255, 255, 255, 0.08);
+  --ink-text: #f5f5f7;
+  --ink-muted: #8b8b93;
+
+  --glass-bg: rgba(30, 30, 34, 0.55);
+  --glass-bg-strong: rgba(30, 30, 34, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+}
+
+.app {
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: var(--font-body);
+  transition: background 0.4s ease;
+}
+
+::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+body.custom-cursor-active {
+  cursor: none;
+}
+
+body.custom-cursor-active a,
+body.custom-cursor-active button {
+  cursor: none;
+}
+
+body.custom-cursor-active input,
+body.custom-cursor-active textarea {
+  cursor: text;
+}
+
+a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
