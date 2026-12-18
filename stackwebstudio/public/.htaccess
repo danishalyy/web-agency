@@ -1,0 +1,16 @@
+# Hostinger / Apache or LiteSpeed
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^projects(?:/(?:ecommerce-storefront|corporate-website|portfolio-site|saas-web-app|listings-platform|landing-page-funnel))?/?$ https://stackwebstudio.com/work/ [R=301,L]
+RewriteRule ^(?:about|impact|team)/?$ https://stackwebstudio.com/studio/ [R=301,L]
+RewriteRule ^latest/?$ https://stackwebstudio.com/insights/ [R=301,L]
+RewriteRule ^insights/wordpress/?$ https://stackwebstudio.com/services/wordpress/ [R=301,L]
+RewriteRule ^insights/offline-first/?$ https://stackwebstudio.com/insights/offline/ [R=301,L]
+RewriteRule ^services/(?:portfolio|ecommerce)/?$ https://stackwebstudio.com/services/web-design/ [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.stackwebstudio\.com$ [NC]
+RewriteRule ^ https://stackwebstudio.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+[^?]*index\.html[?\s] [NC]
+RewriteRule ^(.*)index\.html$ https://stackwebstudio.com/$1 [R=301,L]
+</IfModule>
