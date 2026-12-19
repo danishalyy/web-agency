@@ -17,6 +17,12 @@ for f in p.rglob('index.html'):
  assert len(soup.select('h1'))==1 and main and soup.title.text not in titles,(path,soup.title)
  titles.add(soup.title.text)
  assert not re.search('[$£][0-9]|[Ff]ictional review|synthetic voice|[Pp]er month for',soup.get_text()),path
+ if path in ('/','/testimonials/'):
+  section=soup.select_one('#reviews[data-nosnippet]')
+  assert 'fictional names, reviews and ratings' in section.p.get_text()
+  assert len(section.select('.reviewCard'))==10 and len(section.select('.note audio'))==2
+  assert all('sample' in el.get_text().lower() for el in section.select('.reviewCard'))
+  assert (p/'testimonials/index.html').read_text().count('id="feedback"')==1
  assert len(soup.select('link[rel="canonical"]'))==1
  u='https://stackwebstudio.com'+path
  assert soup.select_one('link[rel="canonical"]')['href']==u
@@ -35,7 +41,9 @@ for f in p.rglob('index.html'):
  for a in soup.select('[src],[href],[poster]'):
   target=urlparse(a.get('href') or a.get('src') or a.get('poster'))
   if target.scheme=='mailto':continue
-  if target.fragment:assert soup.find(id=target.fragment)
+  if target.fragment:
+   destination=BeautifulSoup((p/target.path.lstrip('/')/'index.html').read_text(),'html.parser') if target.path else soup
+   assert destination.find(id=target.fragment)
   if not target.path:continue
   dest=p/target.path.lstrip('/')
   if dest.is_dir():dest=dest/'index.html'

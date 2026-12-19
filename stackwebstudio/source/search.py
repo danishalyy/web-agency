@@ -26,7 +26,7 @@ meta={
 'insights/wordpress-website-cost':('How Much Does a WordPress Website Cost?','See how templates, migration, integrations and ongoing support affect a WordPress quote. Use a sample scope to compare estimates for a US or UK business.'),
 'insights/wordpress-vs-custom':('WordPress vs Custom Website Development','Compare WordPress and custom web apps for sites, customer portals and bookings. Follow a practical example to decide when a hybrid approach makes sense.'),
 'insights/website-redesign-checklist':('Website Redesign Checklist | Content, SEO & Launch','Use this website redesign checklist to map old URLs, preserve search visibility, test important actions and review results after the switch.'),
-'testimonials':('Share Feedback With Stack Web Studio','Leave a voice note or written feedback about your experience with the studio. Record and review your message before sending it.'),
+'testimonials':('Testimonials & Feedback | Stack Web Studio','Browse sample reviews and audio examples, or share your own feedback with Stack Web Studio in a voice note or written message.'),
 'privacy':('Privacy Policy','Learn how Stack Web Studio handles email enquiries, on-device voice recordings and website requests, and how to contact us about your data.')}
 skip={'privacy','testimonials'}
 names={'':'Home','services':'Services','work':'Work','insights':'Journal','studio':'Studio','contact':'Contact'}
