@@ -34,7 +34,12 @@
    const out=$('.preview')
    out.className='preview '+item.className.replace('study ','')
    out.replaceChildren(item.firstElementChild.cloneNode(true))
-   out.querySelectorAll('img').forEach(img=>img.loading='eager')
+   out.querySelectorAll('img').forEach(img=>{
+    img.removeAttribute('srcset')
+    img.removeAttribute('sizes')
+    img.fetchPriority='high'
+    img.loading='eager'
+   })
    glass.showModal()
   }
   glass.addEventListener('click',e=>{if(e.target===glass)glass.close()})

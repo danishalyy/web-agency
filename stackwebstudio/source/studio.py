@@ -17,7 +17,7 @@ foot=f'''<footer><div><small>Have a project in mind?</small>{a('contact','Let’
 <dialog id="zoom" data-lenis-prevent><button class="close">Close ×</button><img alt="Expanded project screen"></dialog>'''
 def page(k,t,d,body,dark=False):
  p=Path(k);p.mkdir(exist_ok=True,parents=True)
- (p/'index.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{metadata(k,t,mail)}<link rel="icon" href="/mark.svg"><link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/agency.css"><script defer src="/motion.js"></script><script defer src="/media/lenis.js"></script><script defer src="/studio.js"></script></head><body class="{'night' if dark else ''}">{head.replace('href="/'+k.split('/')[0]+'/"','aria-current="page" href="/'+k.split('/')[0]+'/"') if k else head}<main>{body}</main>{foot}</body></html>''')
+ (p/'index.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{metadata(k,t,mail)}<link rel="icon" href="/mark.svg"><link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/agency.css"><script defer src="/motion.js?v=2"></script><script defer src="/media/lenis.js"></script><script defer src="/studio.js"></script></head><body class="{'night' if dark else ''}">{head.replace('href="/'+k.split('/')[0]+'/"','aria-current="page" href="/'+k.split('/')[0]+'/"') if k else head}<main>{body}</main>{foot}</body></html>''')
 def intro(label,title,desc=''):return f'<section class="intro"><small>{label}</small><h1>{title}</h1><p>{desc}</p></section>'
 def block(title,desc,more=''):return f'<section class="text reveal"><h2>{title}</h2><div><p>{desc}</p>{more}</div></section>'
 def photo(path,alt):return f'<div class="wide"><img loading="lazy" src="/{path}" alt="{alt}"></div>'
@@ -74,12 +74,18 @@ studies=[
  ('nori0','Objects for the table','Home','Shop the edit','framed'),
  ('fieldwork1','Private gardens','Landscapes','Site visits','half'),
  ('sotto0','A taste of Rome','Pasta','Our kitchen','full')]
+dimensions={n:(w,h) for n,w,h in (row.split() for row in (Path(__file__).resolve().parent/'dimensions.txt').read_text().splitlines())}
+def thumbnail(img,layout):
+ name=img+'.webp'
+ url=('/media/' if img in ('coffee','web','scent','audio','terrain') else '/studies/')+name
+ w,h=dimensions['400-'+name]
+ sizes='(max-width: 680px) 27vw, (max-width: 940px) 18vw, 14vw' if layout in ('half','pairStudy') else '(max-width: 680px) 50vw, (max-width: 940px) 34vw, 25vw'
+ return f'<img width="{w}" height="{h}" src="{url}" srcset="/thumbnails/400-{name} 400w, /thumbnails/640-{name} 640w" sizes="{sizes}" alt="" loading="lazy" decoding="async" fetchpriority="low">'
 def tile(i):
  img,heading,kind,action,layout=studies[i]
- url=('/media/' if img in ('coffee','web','scent','audio','terrain') else '/studies/')+img+'.webp'
- pic=f'<img src="{url}" alt="" loading="lazy">'
- if layout=='pairStudy':pic+=f'<img src="/studies/{"mara1" if img=="mara0" else "nori3"}.webp" alt="" loading="lazy">'
- return f'<button class="study {layout} palette{i%5}" aria-label="Enlarge {kind} design study"><span class="paper"><span class="minihead"><b>{kind}</b><span aria-hidden="true">About　　 Index　　 ☰</span></span><span class="pics">{pic}</span><span class="micro"><strong>{heading}</strong><span>{action}　↗</span></span></span></button>'
+ pic=thumbnail(img,layout)
+ if layout=='pairStudy':pic+=thumbnail('mara1' if img=='mara0' else 'nori3',layout)
+ return f'<button class="study {layout} palette{i%5}" aria-description="Enlarge design study" aria-haspopup="dialog"><span class="paper"><span class="minihead"><b>{kind}</b><span aria-hidden="true">About　　 Index　　 ☰</span></span><span class="pics">{pic}</span><span class="micro"><strong>{heading}</strong><span>{action}　↗</span></span></span></button>'
 def wall(home=False):
  lead='<h2>Design studies.</h2>' if home else '<h1>Work.</h1>'
  contents=''
@@ -88,12 +94,12 @@ def wall(home=False):
   contents+=f'<div class="lane"><div class="belt"><div>{cells}</div></div><span class="pauseFlag">Paused</span></div>'
  return f'''<section class="gallery {'tease' if home else 'complete'}"><div class="galleryTop">{lead}<p>Interface studies from the studio. Select a screen to see the layout up close.</p><button class="hold" aria-pressed="false">Pause motion</button></div><div class="wall" data-nosnippet>{contents}</div></section><dialog id="inspect" data-lenis-prevent><button class="close">Close ×</button><div class="preview"></div><small>Studio design study</small></dialog>'''
 down='<a class="continue" href="#approach" aria-label="Scroll to our approach"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2v23M4 15l10 10 10-10"/></svg></a>'
-hero=f'''<section class="overture"><div class="fold"><img src="/media/fold.webp" srcset="/media/fold-small.webp 1000w, /media/fold.webp 1817w" sizes="(max-width: 680px) 100vw, 100vw" alt="" fetchpriority="high"></div><div class="heroText"><h1><span>Websites &amp;</span> <span>custom software.</span></h1><a class="discuss" href="/contact/">Start a project {arrow}</a></div>{down}</section>'''
+hero=f'''<section class="overture"><div class="fold"><img width="1817" height="866" src="/media/fold.webp" srcset="/media/fold-small.webp 1000w, /media/fold.webp 1817w" sizes="100vw" alt="" fetchpriority="high"></div><div class="heroText"><h1><span>Websites &amp;</span> <span>custom software.</span></h1><a class="discuss" href="/contact/">Start a project {arrow}</a></div>{down}</section>'''
 why='''<section id="approach"><small>Why Stack Web Studio</small><h2>A better website should mean less work for your team.</h2><div class="proofs">'''+''.join(f'<article class="reveal"><small>0{i+1}</small><h3>{h}</h3><p>{d}</p></article>' for i,(h,d) in enumerate([
  ('We start with your inbox.','What do customers keep asking before they book? We use those questions to decide where to put prices, availability and the details people usually have to call for.'),
  ('We follow the enquiry.','Once someone hits send, where do their details go? We connect your forms to the tools your team already uses, so nobody has to copy the same information twice.'),
  ('We’ll tell you what to skip.','If a WordPress plugin can do the job, we’ll show you how. When custom software makes more sense, we’ll explain what it saves you and what it costs to maintain.')]))+'</div></section>'
-film='''<div class="weave"><video loop muted playsinline preload="none" poster="/media/weave.webp" src="/media/weave.mp4" aria-label="Abstract loop of interwoven cobalt fibres"></video><button class="filmToggle" aria-label="Pause animation">Ⅱ</button></div>'''
+film='''<div class="weave"><video loop muted playsinline preload="none" poster="/media/weave.webp" aria-label="Abstract loop of interwoven cobalt fibres"><source media="(max-width: 760px)" src="/media/weave-mobile.mp4" type="video/mp4"><source src="/media/weave.mp4" type="video/mp4"></video><button class="filmToggle" aria-label="Pause animation">Ⅱ</button></div>'''
 focus='<section class="focus"><div><small>Services</small><h2>From first build to ongoing care.</h2><p>Stack Web Studio is a remote web development agency serving businesses in the US and UK. We design WordPress websites, build online stores and custom web apps, and provide ongoing hosting and maintenance.</p></div><div>'+''.join(a('services/'+s[0],s[1]+arrow) for s in [services[i] for i in [0,1,2,3,4]])+'</div></section>'
 def relatedLinks(pairs):
  return '<section class="reading"><h2>Explore further</h2><div>'+''.join(a(k,n+' '+arrow) for k,n in pairs)+'</div></section>'

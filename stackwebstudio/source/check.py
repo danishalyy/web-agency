@@ -28,6 +28,10 @@ for f in p.rglob('index.html'):
  assert data['@graph'][-1]['url']==u and not re.search('AggregateRating|Review|Offer"',str(data))
  if 'noindex' not in soup.select_one('meta[name="robots"]')['content']:index.add(u)
  links[path]=set()
+ for img in soup.select('img[srcset]'):
+  for candidate in img['srcset'].split(','):
+   asset=candidate.strip().split()[0]
+   assert (p/asset.lstrip('/')).is_file(),(path,asset)
  for a in soup.select('[src],[href],[poster]'):
   target=urlparse(a.get('href') or a.get('src') or a.get('poster'))
   if target.scheme=='mailto':continue
