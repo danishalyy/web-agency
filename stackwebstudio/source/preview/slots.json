@@ -1,0 +1,5 @@
+[
+  {"placeholder": true, "name": "Client name", "role": "Role, company", "quote": "The first client quote goes here. Two or three sentences about what changed for their team after the project.", "audio": "/testimonials-preview/tone.mp3"},
+  {"placeholder": true, "name": "Client name", "role": "Role, company", "quote": "A second quote goes here, with the client’s voice note underneath.", "audio": "/testimonials-preview/tone.mp3"},
+  {"placeholder": true, "name": "Client name", "role": "Role, company", "quote": "A written quote without a recording looks like this."}
+]
