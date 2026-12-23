@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork, a garden design concept | Stack Web Studio</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/concepts/concept.css">
+<style>
+@font-face{font-family:"Young Serif";src:url(/fonts/young-serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--moss:#16391f;--lilac:#d9c5ee;--leaf:#8fca5c}
+body{background:var(--moss);color:var(--lilac);font:480 17px/1.5 "Albert Sans",Arial,sans-serif}
+.wrap{min-height:calc(100svh - 43px);padding:26px 36px 32px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;justify-content:space-between;font-weight:650}
+.lead{display:grid;grid-template-columns:7fr 5fr;gap:36px;flex:1}
+h1{font:400 clamp(52px,6.9vw,116px)/.96 "Young Serif",Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+.lead p{max-width:36ch;margin-top:18px;font-size:20px;line-height:1.4}
+.lead img{width:100%;height:100%;max-height:36svh;object-fit:cover;border-radius:220px 220px 0 0}
+.months{display:grid;grid-template-columns:150px repeat(12,1fr);gap:7px 5px;align-items:center}
+.months .m{background:none;border:0;padding:8px 0;font-weight:600;border-radius:99px}
+.months .m[aria-pressed=true]{background:var(--lilac);color:var(--moss)}
+.months .plant{font-weight:600;transition:opacity .3s}
+.bar{height:22px;border-radius:99px;background:var(--b);transition:opacity .3s}
+.bar.dim{opacity:.25}.plant.dim{opacity:.62}
+.say{font-weight:600;min-height:1.5em}
+@media(max-width:800px){.wrap{padding:20px}.lead{grid-template-columns:1fr}.lead img{height:300px}.months{grid-template-columns:78px repeat(12,1fr);gap:7px 2px;font-size:13px}.bar{height:16px}.months .m{font-size:13px;padding:8px 0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="brand"><span>Fieldwork</span><span>Gardens for real weather</span></div>
+ <section class="lead"><div><h1>A garden with something on in every month.</h1><p>Pick a month to see what would be flowering outside your back door.</p></div><img src="/studies/fieldwork0.webp" width="736" height="476" alt="Grasses and lavender around a timber house at sunset"></section>
+ <section class="months" aria-label="Flowering calendar"></section>
+ <p class="say" aria-live="polite"></p>
+</main>
+<aside class="sws"><span>Concept by Stack Web Studio. Fieldwork isn’t a real company.</span><a href="/work/#concepts">Back to our work</a></aside>
+<script>
+const names=['January','February','March','April','May','June','July','August','September','October','November','December']
+// name, first month, last month (1 to 12), colour. Winter plants wrap round the year.
+const plants=[['Hellebore',12,3,'#e9e4c8'],['Tulip',4,5,'#ff7a59'],['Foxglove',5,7,'#e58ad0'],['Lavender',6,8,'#a58bff'],['Echinacea',7,10,'#ffb23e'],['Witch hazel',11,2,'#e6d23a']]
+const on=(p,m)=>p[1]<=p[2]?m>=p[1]&&m<=p[2]:m>=p[1]||m<=p[2]
+const grid=document.querySelector('.months'),say=document.querySelector('.say')
+let html='<span></span>'+names.map((n,i)=>`<button class="m" data-m="${i+1}" aria-label="${n}">${innerWidth<800?n[0]:n.slice(0,3)}</button>`).join('')
+plants.forEach((p,r)=>{
+ const runs=p[1]<=p[2]?[[p[1],p[2]]]:[[1,p[2]],[p[1],12]]
+ html+=`<span class="plant" data-r="${r}" style="grid-row:${r+2};grid-column:1">${p[0]}</span>`+runs.map(([a,b])=>`<i class="bar" data-r="${r}" style="--b:${p[3]};grid-row:${r+2};grid-column:${a+1}/${b+2}"></i>`).join('')
+})
+grid.innerHTML=html
+function pick(m){
+ grid.querySelectorAll('.m').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m))
+ grid.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('dim',!on(plants[e.dataset.r],m)))
+ say.textContent=`In flower in ${names[m-1]}: ${plants.filter(p=>on(p,m)).map(p=>p[0].toLowerCase()).join(', ')}.`
+}
+pick(6);grid.onclick=e=>{if(e.target.dataset.m)pick(+e.target.dataset.m)}
+</script>
+</body>
+</html>

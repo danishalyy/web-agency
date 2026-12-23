@@ -15,7 +15,7 @@ meta={
 'services/software':('Custom Web App Development & Customer Portals','Replace manual booking and reporting tasks with a custom web application. Explore how we plan workflows, user roles, integrations and offline access.'),
 'services/hosting':('Managed Website Hosting & Migration Services','Move an existing site with a tested migration plan. Stack Web Studio handles DNS checks, backups, monitoring and recovery for business websites.'),
 'services/support':('Website Maintenance & WordPress Support','Choose ongoing maintenance for WordPress or an existing business website. Get software updates, fixes, testing and a clear record of changes.'),
-'work':('Website Design Studies & Software Case Study','Explore interface studies for stores, services and portfolios, then see how our own SafariOS software handles work across a safari lodge.'),
+'work':('Website Design Concepts & Software Case Study','Open five working concept sites for a restaurant, store, architect, garden designer and photographer, then see inside our own SafariOS lodge software.'),
 'work/safarios':('SafariOS Lodge Management Software | Case Study','Explore our in-development lodge software through desktop and mobile screens for room status, staff tasks, vehicle management and offline work.'),
 'studio':('About Our Web Design & Development Studio','Meet the roles behind Stack Web Studio and see how we plan, design, build and support websites for businesses in the US and UK.'),
 'contact':('Request a Website or WordPress Development Quote','Tell Stack Web Studio about your website, app or maintenance needs. Share your site URL and goals to start a discussion about scope and costs.'),
@@ -26,7 +26,7 @@ meta={
 'insights/wordpress-website-cost':('How Much Does a WordPress Website Cost?','See how templates, migration, integrations and ongoing support affect a WordPress quote. Use a sample scope to compare estimates for a US or UK business.'),
 'insights/wordpress-vs-custom':('WordPress vs Custom Website Development','Compare WordPress and custom web apps for sites, customer portals and bookings. Follow a practical example to decide when a hybrid approach makes sense.'),
 'insights/website-redesign-checklist':('Website Redesign Checklist | Content, SEO & Launch','Use this website redesign checklist to map old URLs, preserve search visibility, test important actions and review results after the switch.'),
-'testimonials':('Testimonials & Feedback | Stack Web Studio','Browse sample reviews and audio examples, or share your own feedback with Stack Web Studio in a voice note or written message.'),
+'testimonials':('Share Feedback | Stack Web Studio','Worked with Stack Web Studio? Share your feedback in a voice note or a written message. Nothing is published without your approval.'),
 'privacy':('Privacy Policy','Learn how Stack Web Studio handles email enquiries, on-device voice recordings and website requests, and how to contact us about your data.')}
 skip={'privacy','testimonials'}
 names={'':'Home','services':'Services','work':'Work','insights':'Journal','studio':'Studio','contact':'Contact'}
@@ -55,7 +55,7 @@ def metadata(k,title,email):
   graph.append(entity);page['mainEntity']={'@id':entity['@id']}
  graph.append(page)
  ld=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
- tags={'description':desc,'robots':robots,'twitter:card':'summary_large_image','twitter:title':name,'twitter:description':desc,'twitter:image':BASE+'/media/share.jpg','og:title':name,'og:type':'article' if article else 'website','og:url':loc,'og:site_name':brand,'og:description':desc,'og:image':BASE+'/media/share.jpg','og:image:width':'1200','og:image:height':'630','og:image:alt':'Stack Web Studio — WordPress and web development'}
+ tags={'description':desc,'robots':robots,'twitter:card':'summary_large_image','twitter:title':name,'twitter:description':desc,'twitter:image':BASE+'/media/share.jpg','og:title':name,'og:type':'article' if article else 'website','og:url':loc,'og:site_name':brand,'og:description':desc,'og:image':BASE+'/media/share.jpg','og:image:width':'1200','og:image:height':'630','og:image:alt':'Stack Web Studio, WordPress and web development'}
  return f'<title>{esc(name)}</title><link rel="canonical" href="{loc}">'+''.join(f'<meta {"property" if key.startswith("og:") else "name"}="{key}" content="{esc(value)}">' for key,value in tags.items())+f'<script type="application/ld+json">{ld}</script>'
 def publish_files():
  assert pages.keys()==meta.keys(),pages.keys()^meta.keys()

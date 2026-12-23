@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nori, an online store concept | Stack Web Studio</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/concepts/concept.css">
+<style>
+@font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--clay:#c89f7a;--ink:#2b1a10;--slip:#ecdccb}
+body{background:var(--clay);color:var(--ink);font:450 17px/1.5 "Albert Sans",Arial,sans-serif}
+.shop{display:grid;grid-template-columns:1fr minmax(380px,34%);min-height:calc(100svh - 43px)}
+.stage{position:relative;min-height:420px;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.stage img.on{opacity:1}
+.logo{position:absolute;z-index:2;top:26px;left:32px;font-size:28px;font-weight:700;letter-spacing:-.04em;margin:0}
+.thumbs{position:absolute;z-index:2;left:32px;bottom:30px;display:flex;flex-wrap:wrap;gap:4px 26px}
+.thumbs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-weight:600}
+.thumbs button[aria-pressed=true]{border-color:currentColor}
+.buy{background:var(--slip);padding:28px 36px 36px;display:flex;flex-direction:column;gap:24px}
+h1{font-size:clamp(40px,4.4vw,68px);line-height:.98;font-weight:300;letter-spacing:-.045em;margin-top:auto;text-wrap:balance}
+.price{font-size:22px}
+legend{font-weight:650;margin-bottom:8px;padding:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{position:relative}.opts input{position:absolute;opacity:0}
+.opts span{display:block;padding:9px 16px;border:1px solid var(--ink);border-radius:99px}
+.opts input:checked+span{background:var(--ink);color:var(--slip)}
+.opts input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
+.add{background:var(--ink);color:var(--slip);border:0;border-radius:99px;padding:17px 24px;font-weight:650}
+.add:hover{background:#55331d}
+.basket{border-top:1px solid var(--ink);padding-top:16px}
+.basket h2{font-size:17px;font-weight:650;display:flex;justify-content:space-between}
+.basket li{display:flex;justify-content:space-between;gap:16px;padding-top:8px}
+.basket button{background:none;border:0;text-decoration:underline;padding:0 0 0 10px}
+.basket p{padding-top:8px}
+@media(max-width:860px){.shop{grid-template-columns:1fr}.stage{min-height:52svh}.logo,.thumbs{left:20px}.logo{top:20px}.thumbs{bottom:14px}.buy{padding:24px 20px 32px}}
+</style>
+</head>
+<body>
+<main class="shop">
+ <div class="stage"><p class="logo">nori</p><div class="thumbs" role="group" aria-label="Choose a piece"></div></div>
+ <form class="buy">
+  <div style="margin-top:auto"><h1></h1></div>
+  <p class="note"></p>
+  <p class="price"></p>
+  <fieldset><legend>Glaze</legend><div class="opts" id="glaze"></div></fieldset>
+  <fieldset><legend>Size</legend><div class="opts" id="size"></div></fieldset>
+  <button class="add">Add to basket</button>
+  <section class="basket" aria-live="polite"><h2><span>Basket</span><span id="sum"></span></h2><ul></ul><p id="empty">Nothing here yet.</p></section>
+ </form>
+</main>
+<aside class="sws"><span>Concept by Stack Web Studio. Nori isn’t a real shop, and the basket is a demo.</span><a href="/work/#concepts">Back to our work</a></aside>
+<script>
+const items=[
+ {id:'nori1',short:'Mug',name:'The everyday mug',note:'Thrown in one pull, dipped twice, speckled by the iron in the clay.',alt:'Speckled stoneware mug',glaze:['Oat','Ash'],size:{'250 ml':28,'350 ml':32}},
+ {id:'nori2',short:'Bowl',name:'The deep blue bowl',note:'Cobalt over iron. No two pour the same way down the side.',alt:'Deep blue glazed bowl',glaze:['Cobalt','Ink'],size:{'16 cm':38,'22 cm':54}},
+ {id:'nori3',short:'Vase',name:'The double vase',note:'Unglazed terracotta outside, sealed inside so it holds water.',alt:'Terracotta vase with two curves',glaze:['Raw clay'],size:{'24 cm':72,'32 cm':96}},
+ {id:'nori0',short:'Table set',name:'Supper for four',note:'Four plates, four bowls, four mugs, packed in one box.',alt:'Table set of plates, bowls and mugs',glaze:['Oat','Ash'],size:{'12 pieces':240}}]
+const $=s=>document.querySelector(s),basket=new Map();let now=items[0]
+$('.stage').insertAdjacentHTML('afterbegin',items.map(i=>`<img src="/studies/${i.id}.webp" alt="${i.alt}" data-id="${i.id}">`).join(''))
+$('.thumbs').innerHTML=items.map(i=>`<button type="button" data-id="${i.id}">${i.short}</button>`).join('')
+const radios=(name,list)=>list.map((v,i)=>`<label><input type="radio" name="${name}" value="${v}" ${i?'':'checked'}><span>${v}</span></label>`).join('')
+const val=n=>$(`input[name=${n}]:checked`).value
+const price=()=>{$('.price').textContent='£'+now.size[val('size')]}
+function show(i){
+ now=i
+ document.querySelectorAll('.stage img').forEach(m=>{m.classList.toggle('on',m.dataset.id===i.id);m.ariaHidden=m.dataset.id!==i.id})
+ document.querySelectorAll('.thumbs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===i.id))
+ $('h1').textContent=i.name;$('.note').textContent=i.note
+ $('#glaze').innerHTML=radios('glaze',i.glaze);$('#size').innerHTML=radios('size',Object.keys(i.size));price()
+}
+function draw(){
+ $('.basket ul').innerHTML=[...basket].map(([k,l])=>`<li><span>${l.n} × ${k}</span><span>£${l.n*l.p}<button type="button" data-key="${k}" aria-label="Remove ${k}">Remove</button></span></li>`).join('')
+ $('#empty').hidden=basket.size>0
+ $('#sum').textContent=basket.size?'£'+[...basket.values()].reduce((s,l)=>s+l.n*l.p,0):''
+}
+$('.thumbs').onclick=e=>{const i=items.find(i=>i.id===e.target.dataset.id);if(i)show(i)}
+$('.buy').onchange=price
+$('.buy').onsubmit=e=>{
+ e.preventDefault()
+ // Glaze and size are part of the key, so two variations never collapse into one line.
+ const key=`${now.short}, ${val('glaze').toLowerCase()}, ${val('size')}`,line=basket.get(key)||{n:0,p:now.size[val('size')]}
+ line.n++;basket.set(key,line);draw()
+}
+$('.basket').onclick=e=>{if(e.target.dataset.key){basket.delete(e.target.dataset.key);draw()}}
+show(now);draw()
+</script>
+</body>
+</html>

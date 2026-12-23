@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brava, an architecture practice concept | Stack Web Studio</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/concepts/concept.css">
+<style>
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--c:#b9bdb8;--ink:#161a18}
+body{background:var(--c);color:var(--ink);font:450 16px/1.45 Archivo,Arial,sans-serif}
+.page{min-height:calc(100svh - 43px);display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr auto;gap:0 20px;padding:26px 28px 28px}
+h1{grid-column:1/10;font-size:clamp(64px,14.2vw,260px);line-height:.74;font-weight:800;font-stretch:125%;letter-spacing:-.06em;margin:.06em 0 0 -.05em}
+.about{grid-column:10/13;max-width:30ch;justify-self:end}
+.view{grid-column:1/8;align-self:end;position:relative;aspect-ratio:740/480;max-height:62svh;width:100%;overflow:hidden;margin-top:36px}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 0 100% 0);transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+.view img.on{clip-path:inset(0);z-index:1}
+.index{grid-column:8/13;align-self:end;margin-top:36px}
+.filters{display:flex;gap:18px;padding-bottom:18px}
+.filters button{background:none;border:0;padding:4px 0}
+.filters button[aria-pressed=true]{font-weight:750;box-shadow:0 2px}
+.index li button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;background:none;border:0;border-top:1px solid var(--ink)}
+.index b{font-size:clamp(20px,2vw,30px);line-height:1.1;font-weight:650;font-stretch:112%;letter-spacing:-.03em}
+.index li button.on b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.index small{font-size:15px;grid-column:1}
+@media(max-width:860px){.page{display:flex;flex-direction:column;padding:18px 18px 28px;gap:0}h1{font-size:25vw}.about{align-self:start;margin-top:26px}.view,.index{align-self:stretch}}
+</style>
+</head>
+<body>
+<main class="page">
+ <h1>Brava</h1>
+ <p class="about">We design a small number of houses a year, and we visit every site in all four seasons before drawing anything.</p>
+ <div class="view"></div>
+ <section class="index"><div class="filters" role="group" aria-label="Filter houses"></div><ul></ul></section>
+</main>
+<aside class="sws"><span>Concept by Stack Web Studio. Brava isn’t a real practice.</span><a href="/work/#concepts">Back to our work</a></aside>
+<script>
+const houses=[
+ ['brava0','House above the rocks','Coast','Concrete, glass and one very long roof'],
+ ['brava1','Library house','Coast','Oak shelving that holds the ceiling up'],
+ ['brava2','Courtyard in brick','Town','A walled garden with rooms around it'],
+ ['brava3','Studio in the ferns','Forest','Charred timber, 38 square metres']]
+const $=s=>document.querySelector(s)
+$('.view').innerHTML=houses.map(h=>`<img src="/studies/${h[0]}.webp" alt="${h[1]}" data-id="${h[0]}">`).join('')
+$('.filters').innerHTML=['All','Coast','Town','Forest'].map((f,i)=>`<button aria-pressed="${!i}">${f}</button>`).join('')
+$('.index ul').innerHTML=houses.map(h=>`<li data-kind="${h[2]}"><button data-id="${h[0]}"><b>${h[1]}</b><span>${h[2]}</span><small>${h[3]}</small></button></li>`).join('')
+const show=id=>document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('on',e.dataset.id===id))
+show('brava0')
+for(const ev of ['pointerover','focusin','click'])$('.index ul').addEventListener(ev,e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)})
+$('.filters').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target))
+ const f=e.target.textContent
+ document.querySelectorAll('.index li').forEach(l=>l.hidden=f!=='All'&&l.dataset.kind!==f)
+ show($('.index li:not([hidden]) button').dataset.id)
+}
+</script>
+</body>
+</html>
