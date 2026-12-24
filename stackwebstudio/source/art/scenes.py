@@ -1,132 +1,114 @@
-"""Blender scenes for public/art. Needs `pip install bpy` (Python 3.13).
-Stills: python scenes.py stills OUT      Hero film frames: python scenes.py film OUT"""
-import bpy,sys,math,random,os
+"""Blender scenes for the site's images and closing film. Needs `pip install bpy` (Python 3.13).
+Stills: python scenes.py stills OUT [names]     Film frames: python scenes.py film OUT"""
+import bpy,sys,math,os,random
 from mathutils import Vector
-from math import radians as R
-def srgb(h):
+R=math.radians
+def lin(h):
     c=[int(h[i:i+2],16)/255 for i in (1,3,5)]
     return tuple((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x in c)+(1,)
-def reset(w,h,spp,transp=6):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles
-    c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.03
-    c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=8; c.sample_clamp_indirect=6
-    c.caustics_reflective=False; c.caustics_refractive=False
-    s.render.resolution_x=w; s.render.resolution_y=h; s.render.threads=4
-    s.render.image_settings.file_format='PNG'; s.render.use_persistent_data=True
-    s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - High Contrast'
-    return s
-def mat(name,col,rough=.4,metal=0,coat=0,trans=0,sheen=0,sss=0):
-    m=bpy.data.materials.new(name); 
+def reset(w,h,spp):
+    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles
+    c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'
+    c.max_bounces=10; c.transmission_bounces=8; c.sample_clamp_indirect=5; c.caustics_reflective=False; c.caustics_refractive=False
+    s.render.resolution_x=w; s.render.resolution_y=h; s.render.image_settings.file_format='PNG'
+    s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'
+def nodes(m):
     try: m.use_nodes=True
     except Exception: pass
-    b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs
-    b['Base Color'].default_value=srgb(col); b['Roughness'].default_value=rough; b['Metallic'].default_value=metal
-    b['Coat Weight'].default_value=coat; b['Coat Roughness'].default_value=.08; b['Transmission Weight'].default_value=trans
-    b['Sheen Weight'].default_value=sheen; b['Subsurface Weight'].default_value=sss; b['Subsurface Radius'].default_value=(.3,.3,.3)
+    return next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+def mat(col,rough,metal=0,trans=0,coat=0,bump=0,scale=(60,60,60),aniso=0):
+    m=bpy.data.materials.new('m'); b=nodes(m); i=b.inputs
+    i['Base Color'].default_value=lin(col); i['Roughness'].default_value=rough; i['Metallic'].default_value=metal; i['Transmission Weight'].default_value=trans
+    i['Coat Weight'].default_value=coat; i['Coat Roughness'].default_value=.12; i['Anisotropic'].default_value=aniso
+    if bump:
+        n=m.node_tree.nodes; L=m.node_tree.links; tc=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=scale
+        t=n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=1; t.inputs['Detail'].default_value=5; bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=.02
+        L.new(tc.outputs['Object'],mp.inputs[0]); L.new(mp.outputs[0],t.inputs['Vector']); L.new(t.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
     return m
-def box(size,loc,m,bev=.12,rot=(0,0,0),seg=5):
-    bpy.ops.mesh.primitive_cube_add(size=1,location=loc,rotation=rot); o=bpy.context.object
-    o.scale=size; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-    if bev:
-        d=o.modifiers.new('b','BEVEL'); d.width=bev; d.segments=seg
-        bpy.ops.object.shade_smooth()
-    o.data.materials.append(m); return o
-def ball(r,loc,m):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=loc,segments=96,ring_count=48); o=bpy.context.object
-    bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
-def area(loc,target,size,energy,col='#ffffff',sy=None):
-    l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=energy; l.color=srgb(col)[:3]
-    if sy: l.shape='RECTANGLE'; l.size_y=sy
-    o=bpy.data.objects.new('a',l); bpy.context.collection.objects.link(o); o.location=loc
-    o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-def cam(loc,target,lens=60,shift=(0,0)):
-    c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o)
-    o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-    c.lens=lens; c.shift_x,c.shift_y=shift; bpy.context.scene.camera=o; return o
-def world(col,st):
+glass=lambda:mat('#dfeaf0',.04,trans=1)
+cobalt=lambda:mat('#2454f5',.3)
+metal=lambda:mat('#c9d0d2',.34,metal=1,bump=.18,scale=(3,160,160),aniso=.5)
+ceramic=lambda:mat('#e4e6e1',.42,coat=.25,bump=.06)
+dark=lambda:mat('#46555b',.5,coat=.2,bump=.08)
+def box(size,loc,m,bev=.06,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc,rotation=rot); o=bpy.context.object; o.scale=size
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    d=o.modifiers.new('b','BEVEL'); d.width=bev; d.segments=5; bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+def fins(size,loc,m,n=46):
+    w,d,h=size; x,y,z=loc; p=w/n
+    for k in range(n): box((p*.52,d,h),(x-w/2+p*(k+.5),y,z),m,.018)
+    for s in (-1,1): box((w-.06,d*.1,h*.36),(x,y+s*d*.26,z),m,.02)
+def glassy(size,loc,rot=(0,0,0)):
+    w,d,h=size; box(size,loc,glass(),.07,rot); box((w*.93,d*.88,.03),(loc[0],loc[1],loc[2]-h*.22),cobalt(),.008,rot)
+def light(loc,target,sx,sy,e,col='#ffffff'):
+    l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=lin(col)[:3]; o=bpy.data.objects.new('a',l); bpy.context.collection.objects.link(o)
+    o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
+def cam(loc,target,lens,focus=None,f=2.8):
+    c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); o.location=loc
+    o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); c.lens=lens; bpy.context.scene.camera=o
+    if focus: c.dof.use_dof=True; c.dof.focus_distance=(Vector(focus)-Vector(loc)).length; c.dof.aperture_fstop=f
+def studio(floor='#2c3437',key=1.0,world='#969fa1',ws=.42):
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w
     try: w.use_nodes=True
     except Exception: pass
-    b=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); b.inputs[0].default_value=srgb(col); b.inputs[1].default_value=st
-def cyc(m,y=14,z=0):
-    # floor sweeping up into a wall
-    v=[];f=[];prof=[(-40,z)]+[(y-6+6*math.sin(a),z+6-6*math.cos(a)) for a in [i*math.pi/2/24 for i in range(25)]]+[(y,z+40)]
-    for i,(yy,zz) in enumerate(prof): v+=[(-60,yy,zz),(60,yy,zz)]
-    f=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(prof)-1)]
-    me=bpy.data.meshes.new('cyc'); me.from_pydata(v,[],f); 
+    b=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); b.inputs[0].default_value=lin(world); b.inputs[1].default_value=ws
+    v=[];prof=[(-60,0)]+[(4+10*math.sin(a),10-10*math.cos(a)) for a in [i*math.pi/2/24 for i in range(25)]]+[(14,60)]
+    for y,z in prof: v+=[(-80,y,z),(80,y,z)]
+    me=bpy.data.meshes.new('c'); me.from_pydata(v,[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(prof)-1)])
     for p in me.polygons:p.use_smooth=True
-    o=bpy.data.objects.new('cyc',me); bpy.context.collection.objects.link(o); me.materials.append(m); return o
-def render(path):
-    s=bpy.context.scene; s.render.filepath=path; bpy.ops.render.render(write_still=True)
-def sun(loc,energy,ang=1.2,col='#ffffff'):
-    l=bpy.data.lights.new('s','SUN'); l.energy=energy; l.angle=R(ang); l.color=srgb(col)[:3]
-    o=bpy.data.objects.new('s',l); bpy.context.collection.objects.link(o)
-    o.rotation_euler=(Vector((0,0,0))-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-def grain(m,scale=60,strength=.12,rv=.12):
-    # Fine cast texture so surfaces read as a real material, in object space
-    n=m.node_tree.nodes; L=m.node_tree.links; b=next(x for x in n if x.type=='BSDF_PRINCIPLED')
-    tc=n.new('ShaderNodeTexCoord'); t=n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=6
-    bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=strength; bp.inputs['Distance'].default_value=.02
-    L.new(tc.outputs['Object'],t.inputs['Vector']); L.new(t.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
-    return m
-P=False
-def cm(col,r=.5,**k): return grain(mat('m',col,r,**k))
-def view(land,port):
-    a=port if P else land; return cam(*a)
-def light(k=4,fill=250,fc='#ffffff',loc=(-7,-1.6,5.6)):
-    sun(loc,k*1.25); area((9,-12,5),(1,0,2),8,fill,fc)
-TAU=2*math.pi
-def hero(t=0):
-    cyc(cm('#1237d6',.6),13); m=cm('#1f52ff',.42); gl=mat('g','#5f8dff',.12,trans=1); 
-    world('#2a55ff',.28)
-    for i in range(3):
-        a=TAU*t+i*1.3
-        box((9,4.4,1.05),((i-1)*1.75+.55*math.sin(a)+2.4,0,.95+i*1.7),gl if i==1 else m,.045)
-    light(5,350,'#ffb08a')
-    view(((-7,-17,6.4),(-1.6,0,2.6),50),((-7,-19,6.6),(1.4,0,1.2),46))
-def blocks(t=0):
-    cyc(cm('#ee4e14',.6),13); m=cm('#ff6426',.5); w=cm('#fff3ea',.5); world('#ff8a50',.35)
+    o=bpy.data.objects.new('c',me); bpy.context.collection.objects.link(o); me.materials.append(mat(floor,.55,bump=.03))
+    light((-7,-16,9),(1,0,1.5),12,7,1100*key); light((3,2,13),(3,13,4),14,2,1500*key,'#dfe9ef')
+    light((-6,-3,11),(1,0,1),7,3,1500*key); light((9,1,6),(1,0,2),2,7,700*key,'#e6eefc'); light((-9,-9,3),(0,0,1.5),1.2,8,260*key,'#fff3e2')
+VIEW=((-7,-16,6.6),(-1.6,0,1.9),52)
+def wordpress():
+    studio(); random.seed(4)
     for r in range(3):
-        x=-3.4+r*1.6; widths=[[3,1.6,2.6],[1.6,3.4,2.2],[2.4,2.6,2.2]][r]
-        for k,wd in enumerate(widths):
-            hot=(r,k)==(2,1); lift=(.95+.55*math.sin(TAU*t)) if hot else 0
-            box((wd-.04,4.2,1.35),(x+wd/2+.9,0,.69+r*1.38+lift),w if hot else m,.035); x+=wd
-    light(4.4,200); view(((-7,-17,7.4),(-1.2,0,2.7),50),((-7,-19,7.4),(1.9,0,1.0),44))
-def pages(t=0):
-    cyc(cm('#e79bad',.6),13); m=cm('#ffe3e8',.6); d=cm('#d0154a',.4); world('#ffc4d0',.4)
-    for i in range(11):
-        w=.5+.5*math.cos(TAU*(t-i/11))
-        box((4.2,.07,5.6),(-1.6+i*.95,-1.4+i*.42,2.82),d if i==4 else m,.012,(0,0,R(-30+i*1.5+7*w)))
-    light(4,150); view(((-7,-17,5.6),(-2.0,0,2.7),47),((-6,-20,5.6),(2.6,0,.9),44))
-def flow(t=0):
-    cyc(cm('#0c5a41',.6),13); m=cm('#12805e',.45); b=mat('b','#e4ffb8',.18,coat=.5); world('#2f9d78',.3)
-    for i in range(3): box((8.4,3.8,1.25),((1-i)*2.5+2.4,0,.64+i*1.9),m,.045)
-    for i in range(2): box((3.4,2.4,.66),((1-i)*2.5+1.2,.3,1.59+i*1.9),m,.02)
-    x=[-2.8,1.0,4.4][0]
-    ball(.8,(-1.4+1.4*math.sin(TAU*t),-.5,5.87),b); 
-    light(5,300,'#c9ffe0'); view(((-7.5,-17,7.8),(-1.3,0,3.75),47),((-6.5,-20,7.6),(1.9,0,1.3),45))
-def rack(t=0):
-    cyc(cm('#3b1c86',.6),13); m=cm('#5228b4',.42); l=cm('#ffc0ee',.4); world('#6a3ad0',.3)
-    for j in range(3):
-        n=[5,8,6][j]
-        for i in range(n):
-            hot=(i,j) in((3,0),(5,1),(1,2)); a=.32*(1+math.sin(TAU*t+j*2)) if hot else 0
-            box((3,3.4,.6),(-1.6+j*3.5-a,j*.55-a*.6,.31+i*.72),l if hot else m,.035)
-    light(5,380,'#ff9adf'); view(((-7.5,-17,7),(-1.9,0,2.8),48),((-7,-20,7),(1.9,0,1.3),44))
-def care(t=0):
-    cyc(cm('#e6a90e',.6),13); m=cm('#ffc42e',.5); d=cm('#7a2c12',.45); world('#ffd766',.4)
-    q=.5+.5*math.sin(TAU*t)
+        x=-2.6+r*1.6
+        for k,wd in enumerate([[3,1.6,2.6],[1.6,3.4,2.2],[2.4,2.6,2.2]][r]):
+            hot=(r,k)==(2,1); s=(wd-.05,3.8,1.25); p=(x+wd/2+.9,0,.64+r*1.28+(.9 if hot else 0))
+            glassy(s,p) if hot else box(s,p,ceramic(),.05); x+=wd
+    cam((-6.4,-17,7.4),(-.4,0,2.35),50)
+def web():
+    studio()
+    for i in range(9):
+        p=(.2+i*1.02,-1.2+i*.5,2.5); rz=R(-26+i*1.4)
+        if i%3==1: box((3.8,.1,5),p,cobalt() if i==4 else ceramic(),.02,(0,0,rz))
+        else: box((3.8,.12,5),p,glass(),.03,(0,0,rz))
+    cam((-6.5,-16,5),(-1.2,0,2.4),50)
+def software():
+    studio()
     for i in range(3):
-        box((9,4,1.15),((i-1)*1.9+2.6-(q*1.6 if i==1 else 0),-(q*1.2 if i==1 else 0),.585+i*1.17),d if i==1 else m,.045)
-    light(4.3,200); view(((-7,-17,7),(-1,0,2.2),50),((-7,-20,7),(1.8,0,.7),44))
-S=dict(hero=hero,blocks=blocks,pages=pages,flow=flow,rack=rack,care=care)
+        x=(1-i)*2.1+2.4; z=.6+i*1.75
+        if i==1: glassy((7.6,3.4,1),(x,0,z))
+        else: fins((7.6,3.4,1),(x,0,z),metal())
+    cam((-6.6,-16,6.4),(-.6,0,2.5),52)
+def hosting():
+    studio()
+    for j,n in enumerate((5,8,6)):
+        for i in range(n):
+            hot=(i,j) in((3,0),(5,1),(1,2)); p=(-.6+j*3.4-(.3 if hot else 0),j*.7-(.25 if hot else 0),.3+i*.68)
+            glassy((2.9,3.2,.54),p) if hot else box((2.9,3.2,.54),p,(dark if i%2 else metal)(),.035)
+    cam((-7,-16,6.4),(-1.1,0,2.6),50)
+def support():
+    studio()
+    box((8,3.8,1.1),(1.2,0,.56),ceramic(),.05); box((8,3.8,1.1),(4.2,0,3.35),ceramic(),.05,(0,0,0)); glassy((8,3.8,1.1),(1.4,-1.1,1.95))
+    cam(*VIEW)
+def trio(z=(.55,1.95,3.35)):
+    box((7.6,3.4,1),(0,0,z[0]),ceramic(),.06); fins((7.6,3.4,1),(1.4,0,z[1]),metal()); glassy((7.6,3.4,1),(2.8,0,z[2]))
+def macro():
+    studio(); trio((.55,1.72,2.89)); cam((-7.2,-6.4,4.6),(-1.2,-1.4,2.0),62,(-2.2,-1.7,2.2),1.6)
+def film(t=0):
+    studio(); trio((.55,1.72,2.89)); a=2*math.pi*t
+    light((-3+7*math.cos(a),-5,6),(1,0,2),.6,6,420); cam((-5.4+.9*math.sin(a),-8.6,3.7+.25*math.cos(a)),(-.2+.5*math.sin(a),0,1.75),50,(-.6,-1.7,2.2),2)
+S=dict(wordpress=(wordpress,1920,1080),web=(web,1920,1080),software=(software,1920,1080),hosting=(hosting,1920,1080),support=(support,1920,1080),macro=(macro,1200,1500),film=(film,1280,720))
 if __name__=='__main__':
-    job,out=sys.argv[1:3]; os.makedirs(out,exist_ok=True)
-    for suffix,w,h in (('',1920,1080),('-tall',900,1600)):
-        P=h>w
-        if job=='stills':
-            for name,scene in S.items(): reset(w,h,64); scene(0); render(f'{out}/{name}{suffix}.png')
-        else:
-            # 40 frames per loop, raised to 24 fps with film.sh
-            for i in range(40): reset(1440 if not P else 720,810 if not P else 1280,20); hero(i/40); render(f'{out}/hero{suffix}-{i:03}.png')
+    job,out=sys.argv[1:3]; k=float(os.environ.get('SCALE','1')); os.makedirs(out,exist_ok=True)
+    if job=='stills':
+        for n in (sys.argv[3].split(',') if len(sys.argv)>3 else [x for x in S if x!='film']):
+            f,w,h=S[n]; reset(int(w*k),int(h*k),int(96*max(k,.35))); f(); bpy.context.scene.render.filepath=f'{out}/{n}.png'; bpy.ops.render.render(write_still=True)
+    else:
+        # 48 frames per eight-second loop, raised to 24 fps by film.sh
+        for i in range(48):
+            p=f'{out}/{i:03}.png'
+            if os.path.exists(p): continue
+            reset(1280,720,28); film(i/48); bpy.context.scene.render.filepath=p; bpy.ops.render.render(write_still=True)
