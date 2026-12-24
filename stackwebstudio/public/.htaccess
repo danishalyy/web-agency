@@ -3,7 +3,8 @@ DirectoryIndex index.html
 ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^projects(?:/(?:ecommerce-storefront|corporate-website|portfolio-site|saas-web-app|listings-platform|landing-page-funnel))?/?$ https://stackwebstudio.com/work/ [R=301,L]
+RewriteRule ^projects(?:/(?:ecommerce-storefront|corporate-website|portfolio-site|saas-web-app|listings-platform|landing-page-funnel))?/?$ https://stackwebstudio.com/work/safarios/ [R=301,L]
+RewriteRule ^work/?$ https://stackwebstudio.com/work/safarios/ [R=301,L]
 RewriteRule ^(?:about|impact|team)/?$ https://stackwebstudio.com/studio/ [R=301,L]
 RewriteRule ^latest/?$ https://stackwebstudio.com/insights/ [R=301,L]
 RewriteRule ^insights/wordpress/?$ https://stackwebstudio.com/services/wordpress/ [R=301,L]
