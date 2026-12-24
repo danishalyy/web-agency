@@ -28,11 +28,11 @@ if (film) {
   new IntersectionObserver(([e]) => { if (wanted) e.isIntersecting ? play() : film.pause() }, { rootMargin: '200px' }).observe(film)
 }
 
-// Service list: the picture for the row you are on. Without a fine pointer each row keeps its own picture.
+// Service list: the picture for the row you point at, tab to or scroll to. Without a fine pointer each row keeps its own picture.
 $$('.index li').forEach((row, i, rows) => {
   if (!i) row.classList.add('on')
   const pick = () => rows.forEach((r) => r.classList.toggle('on', r === row))
-  row.addEventListener('pointerenter', pick); row.addEventListener('focusin', pick)
+  row.addEventListener('pointerenter', pick); row.addEventListener('focusin', pick); row.addEventListener('reach', pick)
 })
 
 // Everything that moves is loaded separately, so the page reads without it

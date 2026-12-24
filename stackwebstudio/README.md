@@ -24,9 +24,9 @@ Real client quotes go in source/testimonials.json. Put recordings (MP3 or M4A) i
 
 source/preview/ holds a layout preview with labelled placeholders. To see it at /testimonials-preview/, run `PREVIEW=1 python3 -B source/studio.py`, then `PREVIEW=1 npm run build && npm run preview` on your machine. Live builds never include it.
 
-## Artwork
+## Pictures
 
-The pictures and film in public/art/ are original 3D renders of the three bars in the logo, in the same glass, metal and ceramic as the homepage object. `source/art/scenes.py` is the Blender script and `source/art/film.sh` turns its frames into the looping film.
+The logo object appears only in the homepage opening. Every other section and page has its own picture in `public/photos/`, listed near the top of `source/studio.py`. They were generated for this site in one style: slate shadows, soft daylight or blue hour, and one cobalt detail. They show ideas, not clients or client work, so never caption them as either. Each picture needs a second, smaller width (`name-960`, `name-768` or `name-640`). `film.mp4` is an eight second loop made from the closing picture.
 
 ## Checks
 

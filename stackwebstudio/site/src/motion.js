@@ -24,6 +24,7 @@ export function setupMotion() {
   headings()
   images()
   layout()
+  gallery()
   if (fine) { magnets(); tilts() }
   if ($('.stage')) scenes()
   document.fonts?.ready.then(() => ScrollTrigger.refresh())
@@ -66,6 +67,7 @@ function images() {
 }
 
 function layout() {
+  $$('.index li').forEach((row) => ScrollTrigger.create({ trigger: row, start: 'top 52%', end: 'bottom 52%', onToggle: (t) => t.isActive && row.dispatchEvent(new Event('reach')) }))
   const m = gsap.matchMedia()
   m.add({ wide: '(min-width: 901px)', narrow: '(max-width: 900px)' }, (c) => {
     const k = c.conditions.narrow ? 0.4 : 1
@@ -94,60 +96,61 @@ function tilts() {
   })
 }
 
-// The two pinned scenes. Text runs with or without 3D; the object joins once it has loaded.
-function scenes() {
-  const box = $('.stage'), canvas = $('canvas', box), story = $('.story'), process = $('.process')
-  // Where the object sits and how it stands at each point, for wide and tall windows
-  const views = () => tall()
-    ? { hero: { x: 0, y: -0.17, zoom: 1 }, open: { x: 0, y: -0.14, zoom: 0.74 }, near: { x: 0.02, y: -0.18, zoom: 1.12 }, plan: { x: 0, y: -0.2, zoom: 0.6 }, done: { x: 0, y: -0.2, zoom: 0.84 } }
-    : { hero: { x: 0.28, y: -0.16, zoom: 0.76 }, open: { x: 0.12, y: 0.04, zoom: 0.82 }, near: { x: 0.2, y: 0, zoom: 1.45 }, plan: { x: 0.2, y: 0, zoom: 0.66 }, done: { x: 0.2, y: 0, zoom: 0.86 } }
-  let v = views()
-  const state = { open: 0, fan: 0, spread: 0, pull: 0, turn: 0.52, pitch: 0.3, aim: 0, ...v.hero }
+// The build: scrolling down moves the row of pictures sideways. Small windows get a normal column.
+function gallery() {
+  const section = $('.process'), pin = $('.process .pin')
+  if (!section) return
+  gsap.matchMedia().add('(min-width: 901px)', () => {
+    const far = () => -(pin.scrollWidth - innerWidth)
+    const t = gsap.timeline({ defaults: { ease: 'none', duration: 1 }, scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true } })
+    t.to($$('h2,ol', pin), { x: far }, 0).fromTo($$('img', pin), { xPercent: -5 }, { xPercent: 5 }, 0)
+  })
+}
 
+// The pinned opening. Text and pictures run with or without 3D; the object joins once it has loaded.
+function scenes() {
+  const box = $('.stage'), canvas = $('canvas', box), story = $('.story')
+  // Where the object sits before and after it opens, for wide and tall windows
+  const views = () => tall()
+    ? { hero: { x: 0, y: -0.17, zoom: 1 }, open: { x: 0, y: -0.14, zoom: 0.74 } }
+    : { hero: { x: 0.28, y: -0.16, zoom: 0.76 }, open: { x: 0.12, y: 0.04, zoom: 0.82 } }
+  const pose = () => ({ open: 0, fan: 0, spread: 0, pull: 0, turn: 0.52, pitch: 0.3, aim: 0, ...views().hero })
+  const state = pose()
+
+  let covered = false // true while a picture fills the window, so the object behind it can rest
   const cards = $$('.story li'), title = $('.story h2')
-  const steps = $$('.process li')
   const m = gsap.matchMedia()
   m.add({ wide: '(min-aspect-ratio: 1/1)', narrow: '(max-aspect-ratio: 1/1)' }, () => {
-    v = views(); Object.assign(state, { open: 0, fan: 0, spread: 0, pull: 0, turn: 0.52, pitch: 0.3, aim: 0, ...v.hero })
-    const t = gsap.timeline({ defaults: { ease: 'sine.inOut', duration: 1 }, scrollTrigger: { trigger: story, start: 'top 85%', end: 'bottom bottom', scrub: 0.6 }, onUpdate: () => cards.forEach((c) => c.classList.toggle('on', +gsap.getProperty(c, 'opacity') > 0.5)) })
-    t.to(state, { open: 1, fan: 0.55, turn: 0.36, pitch: 0.2, ...v.open, duration: 1.3 }, 0)
-      .fromTo(title, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5 }, 0.45)
-      .to(title, { opacity: 0, y: -50, duration: 0.35 }, 1.45)
-    ;[1, 0, -1].forEach((aim, i) => {
-      const at = 1.55 + i * 1.15
-      t.to(state, { aim, ...v.near, turn: [0.62, 0.3, 0.5][i], pitch: [0.24, 0.3, 0.42][i], duration: 0.75 }, at)
-      t.fromTo(cards[i], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.35 }, at + 0.28)
-      if (i < 2) t.to(cards[i], { opacity: 0, y: -60, duration: 0.28 }, at + 1.12)
+    const v = views(); Object.assign(state, pose())
+    const glass = cards.map((c) => $('.glass', c))
+    const t = gsap.timeline({
+      defaults: { ease: 'sine.inOut', duration: 1 },
+      scrollTrigger: { trigger: story, start: 'top 85%', end: 'bottom bottom', scrub: 0.6 },
+      onUpdate: () => { covered = t.time() > 2.65; const at = glass.findLastIndex((g) => +gsap.getProperty(g, 'opacity') > 0.5); cards.forEach((c, i) => c.classList.toggle('on', i === at)) },
     })
-    t.to({}, { duration: 0.35 })
+    t.to(state, { open: 1, fan: 0.55, turn: 0.36, pitch: 0.2, ...v.open, duration: 1.4 }, 0)
+      .fromTo(title, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5 }, 0.45)
+      .to(state, { turn: 0.05, zoom: v.open.zoom * 1.12 }, 1.4)
+    cards.forEach((c, i) => {
+      const at = 1.9 + i * 1.35
+      t.fromTo($('figure', c), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7 }, at)
+        .fromTo($('img', c), { scale: 1.2 }, { scale: 1, duration: 1.5, ease: 'sine.out' }, at)
+        .fromTo(glass[i], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.35 }, at + 0.45)
+    })
+    t.to({}, { duration: 0.3 })
     // Tabbing to a link in a card brings that card's moment into view
-    const reach = cards.map((c, i) => () => { if (!c.matches('.on')) { const s = t.scrollTrigger; scrollTo({ top: s.start + (s.end - s.start) * (2.4 + i * 1.15) / t.duration(), behavior: 'instant' }) } })
+    const reach = cards.map((c, i) => () => { if (!c.matches('.on')) { const s = t.scrollTrigger; scrollTo({ top: s.start + (s.end - s.start) * (2.95 + i * 1.35) / t.duration(), behavior: 'instant' }) } })
     cards.forEach((c, i) => c.addEventListener('focusin', reach[i]))
-
-    // Apart on the drawing board, one piece brought forward to try, then built, then finished as the logo
-    const go = gsap.timeline({ defaults: { ease: 'sine.inOut', duration: 1 }, scrollTrigger: { trigger: process, start: 'top 60%', end: 'bottom bottom', scrub: 0.6, onUpdate: (s) => {
-      const n = gsap.utils.clamp(0, 3, Math.floor(gsap.utils.mapRange(0.16, 1, 0, 4, s.progress)))
-      steps.forEach((li, i) => li.classList.toggle('on', i === n))
-    } } })
-    go.fromTo(state, { open: 1, fan: 0, spread: tall() ? 0.12 : 0.3, pull: 0, turn: 0.85, pitch: 0.34, aim: 0, ...v.plan }, { turn: 0.62, pitch: 0.32, immediateRender: false, duration: 1 }, 0)
-      .to(state, { pull: 1, turn: 0.3, pitch: 0.26, zoom: v.plan.zoom * 1.18 }, 1)
-      .to(state, { pull: 0, open: 0.35, spread: 0, turn: 0.55, pitch: 0.3, zoom: v.done.zoom }, 2)
-      .to(state, { open: 0, turn: 0, pitch: 0.05 }, 3)
-    steps[0].classList.add('on')
     return () => cards.forEach((c, i) => c.removeEventListener('focusin', reach[i]))
   })
 
   // Hero words clear out before the object opens behind them
   gsap.fromTo('.hero .words', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: () => (tall() ? '3%' : '12%') + ' top', end: () => (tall() ? '30%' : '46%') + ' top', scrub: true, invalidateOnRefresh: true } })
-  // The object enters and leaves with its scene, so text never slides across it
-  const hold = () => {
-    const h = innerHeight, a = story.getBoundingClientRect(), b = process.getBoundingClientRect()
-    const y = b.top < h ? (b.top > 0 ? b.top : Math.min(0, b.bottom - h)) : Math.min(0, a.bottom - h)
-    box.style.translate = `0 ${Math.max(-h, y)}px`
-  }
+  // The object leaves with its scene, so text never slides across it
+  const hold = () => { box.style.translate = `0 ${Math.max(-innerHeight, Math.min(0, story.getBoundingClientRect().bottom - innerHeight))}px` }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: hold, onRefresh: hold })
 
-  const show = () => $$('[data-stage]').some((s) => { const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 })
+  const show = () => !covered && $$('[data-stage]').some((s) => { const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 })
   let stage
   const update = () => { const near = show(); if (stage) near && !document.hidden ? stage.start() : stage.stop() }
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update, onRefresh: update })
