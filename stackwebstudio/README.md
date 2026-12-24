@@ -26,7 +26,9 @@ source/preview/ holds a layout preview with labelled placeholders. To see it at 
 
 ## Pictures
 
-The logo object appears only in the homepage opening. Every other section and page has its own picture in `public/photos/`, listed near the top of `source/studio.py`. Each one shows the thing its section talks about, such as a booking calendar, a price list being edited or a form on a phone. Screens in them carry only blocks and grey bars, never readable text. They were generated for this site in one style: slate shadows, soft daylight or blue hour, and one cobalt detail. They show ideas, not clients or client work, so never caption them as either. Each picture needs a second, smaller width (`name-960`, `name-768` or `name-640`). `desk-film.mp4` is an eight second loop made from the closing picture.
+The logo object appears only in the homepage opening. Every other section and page has its own picture in `public/photos/`, listed near the top of `source/studio.py`. Each one shows the thing its section talks about, such as a booking calendar, a price list being edited or a form on a phone. Screens in them carry only blocks and grey bars, never readable text. They were generated for this site in one style: slate shadows, soft daylight or blue hour, and one cobalt detail. They show ideas, not clients or client work, so never caption them as either. Each picture needs a second, smaller width (`name-960`, `name-768` or `name-640`).
+
+The moving banners are in `public/films/`. Each film is a ten second silent loop made from the picture of the same name, which stays underneath while the film loads and for visitors who have reduced motion or data saving switched on. `reel.mp4` and `reel-tall.mp4` (phones) open the homepage. Films only download near the screen, and every banner has a pause button that stops all of them. Like the pictures, they show ideas, not client work. To change one, replace the file and keep it 1600 by 900, H.264, without sound and under about 3 MB.
 
 ## Checks
 

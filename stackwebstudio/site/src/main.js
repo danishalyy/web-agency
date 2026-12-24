@@ -17,15 +17,28 @@ if (zoom) $$('.shot').forEach((b) => { b.onclick = () => { const i = $('img', b)
 if ($('form')) setupForms()
 if ($('.voice')) setupVoices()
 
-// Closing film. The poster stays in place for reduced motion, data saver and slow connections.
-const film = $('.ending video'), toggle = $('.motion')
-if (film) {
-  let wanted = !calm && !navigator.connection?.saveData
-  const label = () => { toggle.textContent = wanted ? 'Pause film' : 'Play film' }
-  const play = () => { if (!film.src) film.src = film.dataset.src; film.play().catch(() => { wanted = false; label() }) }
-  toggle.hidden = false; label()
-  toggle.onclick = () => { wanted = !wanted; wanted ? play() : film.pause(); label() }
-  new IntersectionObserver(([e]) => { if (wanted) e.isIntersecting ? play() : film.pause() }, { rootMargin: '200px' }).observe(film)
+// Films. The picture underneath stays for reduced motion, data saver and slow connections, until someone presses play.
+// Banner films run on every screen size. The larger set inside the page runs on wide windows only.
+const films = $$('.film'), toggles = $$('.motion')
+if (films.length) {
+  const link = navigator.connection, saver = link?.saveData || /(^|-)(2g|3g)$/.test(link?.effectiveType || '')
+  const wide = matchMedia('(min-width: 901px)'), near = new Set()
+  let wanted = !calm && !saver
+  try { const kept = sessionStorage.getItem('films'); if (kept) wanted = kept === 'on' } catch { /* Private windows may refuse storage */ }
+  // In the pinned scene only the picture on show plays
+  const shown = (f) => { const card = f.closest('.flow .story li'); return near.has(f) && (!f.matches('.large') || wide.matches) && (!card || card.matches('.near')) }
+  const start = (f) => {
+    if (!f.src) { f.src = (matchMedia('(max-aspect-ratio: 1/1)').matches && f.dataset.tall) || f.dataset.src; f.addEventListener('playing', () => f.classList.add('live'), { once: true }) }
+    if (f.paused) f.play().catch((e) => { if (e.name === 'NotAllowedError') { wanted = false; update() } })
+  }
+  const update = () => {
+    toggles.forEach((b) => { b.classList.toggle('paused', !wanted); b.setAttribute('aria-label', wanted ? 'Pause film' : 'Play film') })
+    films.forEach((f) => { wanted && shown(f) ? start(f) : f.pause() })
+  }
+  toggles.forEach((b) => { b.hidden = false; b.onclick = () => { wanted = !wanted; try { sessionStorage.setItem('films', wanted ? 'on' : 'off') } catch { /* As above */ } update() } })
+  const watch = new IntersectionObserver((list) => { list.forEach((e) => near[e.isIntersecting ? 'add' : 'delete'](e.target)); update() }, { rootMargin: '25% 0px' })
+  films.forEach((f) => watch.observe(f)); document.addEventListener('films', update); wide.addEventListener('change', update)
+  update()
 }
 
 // Service list: the picture for the row you point at, tab to or scroll to. Without a fine pointer each row keeps its own picture.
