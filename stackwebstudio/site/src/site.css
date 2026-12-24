@@ -33,6 +33,7 @@ h2{font-size:clamp(2.35rem,5.4vw,5.75rem);line-height:1.03;letter-spacing:-.03em
 h3{font-size:clamp(1.55rem,2.3vw,2.35rem);line-height:1.15;letter-spacing:-.02em}
 .big{font-size:clamp(1.45rem,2.5vw,2.6rem);line-height:1.25;letter-spacing:-.015em}
 .line{padding-bottom:.14em;margin-bottom:-.14em}
+.line-mask{padding-right:.1em;margin-right:-.1em}
 .skip{position:fixed;left:16px;top:-90px;z-index:40;background:var(--porcelain);color:var(--graphite);padding:12px 18px;border-radius:8px}.skip:focus{top:16px}
 
 /* Controls */
