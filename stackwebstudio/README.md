@@ -2,7 +2,15 @@
 
 Hostinger is the only host. vercel.json turns Vercel deployments off. Hostinger uses this directory as its project root. Run `npm ci` and `npm run build`, then serve `dist/` as directory indexes. There is no single-page catch-all. The Hostinger configuration in public/.htaccess handles old URLs, the preferred hostname and missing pages on Apache-compatible hosts. Static HTML fallback redirects cover hosts without rewrite rules.
 
-Page layout is in source/studio.py and the words are in source/content.py. Search metadata, structured data and sitemap generation are in source/search.py. Run `python3 -B source/studio.py` after editing these files, then commit index.html and public/ with the source. Hosting builds use the committed HTML and only require Node. Keep the static assets in public/.
+The site is a set of static pages with one stylesheet and small scripts, bundled by Vite.
+
+- `source/studio.py` has the page layout, `source/content.py` the words, `source/search.py` the metadata, structured data and sitemap. Run `python3 -B source/studio.py` after editing them. It writes the pages to `site/` and the redirects, sitemap and robots file to `public/`. Commit all of it, because hosting builds only run Node.
+- `site/src/site.css` is the design system. `main.js` runs the menu, dialogs and film. `motion.js` (GSAP and Lenis) loads only when the visitor allows motion. `forms.js` and `voice.js` load on the pages that use them.
+- `site/src/stage.js` is the 3D object on the homepage (Three.js).
+
+## Swapping the 3D object
+
+Put a GLB file in `public/models/` and set `MODEL` at the top of `site/src/stage.js` to its path. Name its three parts `layer-1`, `layer-2` and `layer-3`, from bottom to top, each centred on its own origin. Scrolling, lighting and pointer movement keep working. Afterwards replace `public/art/stage.webp` (1920 by 1200) and `stage-tall.webp` (900 by 1950), the still pictures shown before the 3D loads or when it can't run.
 
 ## Testimonials and voice notes
 
@@ -14,11 +22,11 @@ Real client quotes go in source/testimonials.json. Put recordings (MP3 or M4A) i
 
 `audio` is optional. The section appears on the homepage and studio page once at least one entry is approved, and is left out until then. Only add words and recordings a real client has agreed to publish.
 
-source/preview/ holds a layout preview with labelled placeholders. To see it at /testimonials-preview/, run `PREVIEW=1 npm run build && npm run preview` on your machine. Live builds never include it.
+source/preview/ holds a layout preview with labelled placeholders. To see it at /testimonials-preview/, run `PREVIEW=1 python3 -B source/studio.py`, then `PREVIEW=1 npm run build && npm run preview` on your machine. Live builds never include it.
 
 ## Artwork
 
-The scenes in public/art/ are original 3D renders built from the three bars in the logo. source/art/ has the Blender scripts. Each service keeps its own scene and colour across the site.
+The pictures and film in public/art/ are original 3D renders of the three bars in the logo, in the same glass, metal and ceramic as the homepage object. `source/art/scenes.py` is the Blender script and `source/art/film.sh` turns its frames into the looping film.
 
 ## Checks
 
