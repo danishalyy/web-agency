@@ -13,8 +13,8 @@ if(form){
  // Each problem is described next to its field, and clears as soon as it is fixed
  const problem=field=>{
   const v=field.validity,name=field.name
-  if(v.valueMissing)return {Name:'Please add your name.',Email:'Please add your email so we can reply.',Details:'Please tell us a little about the project.'}[name]||'Please fill this in.'
-  if(v.typeMismatch)return 'This email looks incomplete. Check it has an @ and a domain.'
+  if(v.valueMissing)return {Name:'Please add your name.',Email:'Please add your email so we can reply.',Details:'Tell us a little about what you need.'}[name]||'Please fill this in.'
+  if(v.typeMismatch)return 'This email looks incomplete. It should look like name@company.com.'
   return ''
  }
  const mark=field=>{
@@ -60,7 +60,7 @@ function reset(){
 }
 function attach(data,name){
  reset()
- if(!data?.size){notice.textContent='No audio captured. Please try again.';return}
+ if(!data?.size){notice.textContent='We didn’t catch any sound. Please try again.';return}
  blob=data;audio.src=URL.createObjectURL(blob);$('#take a').href=audio.src;$('#take a').download=name
  $('#take').hidden=false;notice.textContent='Listen back, then download the note to attach to your email.'
 }
@@ -72,7 +72,7 @@ function release(){
 rec.onclick=async()=>{
  if(recorder?.state==='recording'){waiting=true;rec.disabled=true;recorder.stop();return}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){notice.textContent='Recording isn’t available here. Choose an audio file instead.';return}
- waiting=true;rec.disabled=file.disabled=true;rec.setAttribute('aria-busy','true');notice.textContent='Allow microphone access to begin.'
+ waiting=true;rec.disabled=file.disabled=true;rec.setAttribute('aria-busy','true');notice.textContent='Your browser will ask to use your microphone.'
  try{
  stream=await navigator.mediaDevices.getUserMedia({audio:true})
  recorder=new MediaRecorder(stream)
@@ -82,12 +82,12 @@ rec.onclick=async()=>{
  const type=recorder.mimeType||parts[0]?.type||'audio/webm'
  release();attach(new Blob(parts,{type}),'studio-note.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'))
  }
- recorder.onerror=()=>{release();notice.textContent='Recording interrupted. Please try again.'}
+ recorder.onerror=()=>{release();notice.textContent='The recording stopped early. Please try again.'}
  if(window.AudioContext){context=new AudioContext();analyser=context.createAnalyser();context.createMediaStreamSource(stream).connect(analyser);draw()}
  reset();recorder.start();waiting=false;rec.disabled=false;rec.removeAttribute('aria-busy');rec.firstElementChild.textContent='Stop recording';notice.textContent='Recording on this device…'
  let start=Date.now()
  timer=setInterval(()=>{let n=Math.floor((Date.now()-start)/1000);$('time').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(n>=120&&recorder.state==='recording')rec.click()},250)
- }catch{release();notice.textContent='Microphone unavailable. Check permissions or choose a saved voice note.'}
+ }catch{release();notice.textContent='We can’t reach your microphone. Check your browser’s permissions, or choose a file you’ve already recorded.'}
 }
 addEventListener('pagehide',()=>{if(recorder?.state==='recording')recorder.stop();release()})
 }

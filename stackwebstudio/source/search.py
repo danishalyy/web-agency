@@ -8,25 +8,25 @@ brand='Stack Web Studio'
 def url(path):return BASE+'/'+(path.strip('/')+'/' if path.strip('/') else '')
 pages={}
 meta={
-'':('WordPress & Web Development Agency','Stack Web Studio builds WordPress sites, online stores and custom web apps for US and UK businesses. Explore our process, hosting and ongoing support.'),
-'services':('Website Design & Development Services','Compare WordPress development, website redesigns, custom applications, managed hosting and maintenance. See what each service includes and how to get an estimate.'),
-'services/wordpress':('WordPress Development Services | US & UK','Get a WordPress site your team can edit. We build custom blocks, migrate content, configure editor permissions and test redirects before launch.'),
-'services/web-design':('Small Business Website Development','Plan a business website, redesign or ecommerce store with mobile layouts, working forms and clear navigation. See what’s included and request a tailored quote.'),
-'services/software':('Custom Web App Development & Customer Portals','Replace manual booking and reporting tasks with a custom web application. Explore how we plan workflows, user roles, integrations and offline access.'),
-'services/hosting':('Managed Website Hosting & Migration Services','Move an existing site with a tested migration plan. Stack Web Studio handles DNS checks, backups, monitoring and recovery for business websites.'),
-'services/support':('Website Maintenance & WordPress Support','Choose ongoing maintenance for WordPress or an existing business website. Get software updates, fixes, testing and a clear record of changes.'),
-'work/safarios':('SafariOS Lodge Management Software | Case Study','Explore our in-development lodge software through desktop and mobile screens for room status, staff tasks, vehicle management and offline work.'),
-'studio':('About Our Web Design & Development Studio','Meet the roles behind Stack Web Studio and see how we plan, design, build and support websites for businesses in the US and UK.'),
-'contact':('Request a Website or WordPress Development Quote','Tell Stack Web Studio about your website, app or maintenance needs. Share your site URL and goals to start a discussion about scope and costs.'),
-'insights':('WordPress, Web Design & Development Guides','Practical answers for teams choosing WordPress, comparing website quotes, planning a redesign or checking a launch. Read the Stack Web Studio journal.'),
-'insights/handover':('Website Launch Checklist | Forms, Content & Links','Run three practical checks before launch. Test a real enquiry, make a content update and follow an old link to its new destination.'),
-'insights/offline':('Offline Web Apps | Queued vs Synced Data','Learn how to check if a change was saved on your device or the server, test a weak connection and handle conflicting updates.'),
-'insights/checkout':('Ecommerce Checkout Testing | Product Variants','Test whether two variations of a product stay distinct from the cart through to fulfilment with a simple coffee order example.'),
-'insights/wordpress-website-cost':('How Much Does a WordPress Website Cost?','See how templates, migration, integrations and ongoing support affect a WordPress quote. Use a sample scope to compare estimates for a US or UK business.'),
-'insights/wordpress-vs-custom':('WordPress vs Custom Website Development','Compare WordPress and custom web apps for sites, customer portals and bookings. Follow a practical example to decide when a hybrid approach makes sense.'),
-'insights/website-redesign-checklist':('Website Redesign Checklist | Content, SEO & Launch','Use this website redesign checklist to map old URLs, preserve search visibility, test important actions and review results after the switch.'),
-'testimonials':('Share Feedback | Stack Web Studio','Worked with Stack Web Studio? Share your feedback in a voice note or a written message. Nothing is published without your approval.'),
-'privacy':('Privacy Policy','Learn how Stack Web Studio handles email enquiries, on-device voice recordings and website requests, and how to contact us about your data.')}
+'':('WordPress & Web Development Agency','We build WordPress sites, online shops and custom web apps for businesses in the US and UK, then look after them. See how we work and what we can help with.'),
+'services':('Website Design & Development Services','WordPress, website redesigns, custom web apps, hosting and maintenance. See what you get with each service, how a project goes and what affects the price.'),
+'services/wordpress':('WordPress Development Services | US & UK','Get a WordPress site your own team can update. We build the editor around your content, move everything across and make sure your old links still work.'),
+'services/web-design':('Small Business Website Development','Need a new business website, a redesign or an online store? We make sites that work well on a phone, with forms that work. See what’s included.'),
+'services/software':('Custom Web App Development & Customer Portals','Replace the spreadsheet everyone depends on with a booking tool, customer portal or custom web app. See how we plan, build and test it with your team.'),
+'services/hosting':('Managed Website Hosting & Migration Services','We move your site safely, keep backups, watch for downtime and give you someone to call. See how a move works and what happens to your email.'),
+'services/support':('Website Maintenance & WordPress Support','Updates, fixes and small improvements for WordPress and other business websites, with a clear record of everything we change.'),
+'work/safarios':('SafariOS Lodge Management Software | Case Study','Take a look at the lodge software we’re building, with real development screens for rooms, tasks, vehicles and working without a signal.'),
+'studio':('About Our Web Design & Development Studio','We’re a remote studio making websites and web apps for businesses in the US and UK. Find out who does what and what we promise on every project.'),
+'contact':('Request a Website or WordPress Development Quote','Tell us about your website, app or the job that takes up too much of your day. Send a link and we’ll ask a few questions, then put together a quote.'),
+'insights':('WordPress, Web Design & Development Guides','Plain advice on what a website costs, whether you need WordPress or a custom app, how to plan a redesign and what to check before launch.'),
+'insights/handover':('Website Launch Checklist | Forms, Content & Links','Three quick things to try before your new website goes live. Send a real enquiry, change something yourself and click an old link.'),
+'insights/offline':('Offline Web Apps | Queued vs Synced Data','A note saved on your phone isn’t always saved for your team. How to tell the difference, test a bad connection and handle clashing edits.'),
+'insights/checkout':('Ecommerce Checkout Testing | Product Variants','Order two bags of the same coffee with different grinds and see what your online shop does. A simple test for product options, from basket to packing slip.'),
+'insights/wordpress-website-cost':('How Much Does a WordPress Website Cost?','What makes one WordPress quote higher than another? How layouts, content, connections and running costs add up, with a sample brief you can copy.'),
+'insights/wordpress-vs-custom':('WordPress vs Custom Website Development','When WordPress is enough, when a custom web app makes sense and when you need both. Includes a simple test to try before you decide.'),
+'insights/website-redesign-checklist':('Website Redesign Checklist | Content, SEO & Launch','What to check before, during and after a website redesign so you don’t lose search traffic, break old links or miss enquiries.'),
+'testimonials':('Share Feedback | Stack Web Studio','Worked with Stack Web Studio? Leave a voice note or write a few lines. We won’t publish anything until you’ve approved it.'),
+'privacy':('Privacy Policy','What Stack Web Studio does with your emails, voice recordings and site visits, and how to ask us about your data.')}
 skip={'privacy','testimonials'}
 names={'':'Home','services':'Services','insights':'Journal','studio':'Studio','contact':'Contact'}
 def metadata(k,title,email):
