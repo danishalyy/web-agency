@@ -169,7 +169,7 @@ publish_files()
 Path('404.html').write_text(shell('<title>Page not found | Stack Web Studio</title><meta name="robots" content="noindex">','404',opening('Page not found','The address may have changed. Try the services page, or start again from the homepage.',btn('services','See services')+' '+a('','Go to the homepage'))))
 
 # Layout preview with placeholder testimonials. It sits outside public/, so the live site never includes it.
-# vite.config.js serves it at /testimonials-preview/ in development and on Vercel preview deployments only.
+# vite.config.js serves it at /testimonials-preview/ when built with PREVIEW=1 only.
 slots=json.loads((root/'preview'/'slots.json').read_text())
 (root/'preview'/'index.html').write_text(shell('<title>Testimonials preview | Stack Web Studio</title><meta name="robots" content="noindex,nofollow">','preview',opening('Testimonials preview','This page shows how client quotes and voice notes will look. Everything in it is a placeholder. It is not part of the live site.')+voices(slots)+promise))
 Path('index.html').replace('../index.html')

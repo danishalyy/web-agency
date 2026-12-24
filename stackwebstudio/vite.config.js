@@ -2,8 +2,8 @@ import { cpSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
 // The site ships static directory indexes. Vite only needs to process the root.
-// The placeholder testimonials page is added to Vercel previews (or with PREVIEW=1), never to a live build.
-const preview = process.env.VERCEL_ENV === 'preview' || process.env.PREVIEW === '1'
+// The placeholder testimonials page is added with PREVIEW=1, never to a live build.
+const preview = process.env.PREVIEW === '1'
 
 export default defineConfig({
   appType: 'mpa',
